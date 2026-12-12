@@ -18,6 +18,9 @@ namespace LocalRepair
             public Action<Fake> OnPause, OnCheck, OnStop, OnStart, OnElevation;
             public Func<Fake, bool> Guard;
             public bool DenyRead;
+            public int Confirmations;
+            public bool AllowRepair = true;
+            public Action<Fake> OnConfirmation;
             public Link Default = Link.Healthy;
 
             public Fake(params Link[] replies)
@@ -29,6 +32,13 @@ namespace LocalRepair
             {
                 if (DenyRead) throw new UnauthorizedAccessException();
                 return Current;
+            }
+            public bool ConfirmRepair(ServiceState state)
+            {
+                ++Confirmations;
+                if (Current.State != state) throw new InvalidOperationException("Consent for unexpected state");
+                if (OnConfirmation != null) OnConfirmation(this);
+                return AllowRepair;
             }
             public Probe Check(int ms)
             {
@@ -85,6 +95,9 @@ namespace LocalRepair
             Require(result.ExitCode == (expected == Mark.Ok ? 0 : expected == Mark.Attention ? 2 : 3),
                     test + ": unexpected exit code");
             Require(fake.Calls.Trim() == calls, test + ": unexpected actions" + fake.Calls);
+            if (readOnly || calls == "") Require(fake.Confirmations == 0, test + ": unexpected prompt");
+            if (calls.Contains("start") || calls.Contains("stop") || calls.Contains("guard"))
+                Require(fake.Confirmations == 1 && fake.AllowRepair, test + ": missing confirmation");
             Require(fake.Result == action, test + ": helper result was " + fake.Result);
             Require(fake.Elapsed < 120000, test + ": time exceeded");
             Require(frames.Count > 0 && frames[0].Marks[0] == Mark.Working && !frames[0].Done,
@@ -154,6 +167,16 @@ namespace LocalRepair
                     Mark.Ok, "elevate", ActionCode.Recheck);
                 Run("recovered at final probe", new Fake(Link.Timeout, Link.Timeout, Link.Timeout),
                     Mark.Ok, "elevate", ActionCode.Recheck);
+                foreach (ServiceState s in new[] { ServiceState.Stopped, ServiceState.Stopping, ServiceState.Running })
+                {
+                    f = Hung(); f.Current = new Snapshot(s, s == ServiceState.Stopped ? 0 : 41);
+                    f.AllowRepair = false;
+                    Run("decline action " + s, f, Mark.Attention, "elevate", ActionCode.Cancelled);
+                    Require(f.Confirmations == 1, "one confirmation on repair path");
+                }
+                f = Hung(); f.OnConfirmation = x => x.Current = new Snapshot(ServiceState.Running, 99);
+                f.Probes.Clear(); for (int i = 0; i < 3; ++i) f.Probes.Enqueue(Link.Timeout);
+                Run("new service while confirming", f, Mark.Ok, "elevate", ActionCode.Recheck);
                 f = Hung(); f.OnElevation = x => x.Installed = false;
                 Run("removed during elevation", f, Mark.Attention, "elevate", ActionCode.Unsafe);
                 f = Hung(); f.OnCheck = x => { if (x.Checks == 2) x.Current = new Snapshot(ServiceState.Running, 77); };

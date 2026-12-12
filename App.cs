@@ -2,21 +2,25 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Tailscale 一鍵修復")]
+[assembly: AssemblyTitle(LocalRepair.Program.ToolName)]
 [assembly: AssemblyDescription("檢查與修復這台電腦上的 Tailscale 服務")]
-[assembly: AssemblyProduct("Tailscale 一鍵修復（非官方工具）")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyProduct(LocalRepair.Program.ToolName)]
+[assembly: AssemblyCopyright("Copyright (c) 2026 johnnya0926")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace LocalRepair
 {
     internal static class Program
     {
+        internal const string ToolName = "Tailscale 一鍵修復工具（非官方）";
+
         [STAThread] public static int Main(string[] args)
         {
             try
@@ -29,7 +33,7 @@ namespace LocalRepair
                 {
                     if (!first)
                     {
-                        MessageBox.Show("這台電腦已開啟修復工具。請回到原視窗查看進度。", "Tailscale 一鍵修復", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        MessageBox.Show("這台電腦已開啟修復工具。請回到原視窗查看進度。", ToolName, MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return 15;
                     }
                     Application.EnableVisualStyles();
@@ -44,7 +48,7 @@ namespace LocalRepair
             }
             catch
             {
-                if (args.Length == 0) MessageBox.Show("工具無法啟動。請確認 Windows 已安裝 .NET Framework 4.8。", "Tailscale 一鍵修復", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (args.Length == 0) MessageBox.Show("工具無法啟動。請確認 Windows 已安裝 .NET Framework 4.8。", ToolName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return (int)ActionCode.Failed;
             }
         }
@@ -58,7 +62,7 @@ namespace LocalRepair
             Teal = Color.FromArgb(0, 109, 96), Divider = Color.FromArgb(221, 231, 231);
         private readonly float scale;
         private readonly Font heading, body, strong, small;
-        private readonly Button copy, retry, close;
+        private readonly Button copy, notice, retry, close;
         private readonly System.Windows.Forms.Timer pulse = new System.Windows.Forms.Timer();
         private readonly Stopwatch watch = new Stopwatch();
         private int angle;
@@ -77,13 +81,14 @@ namespace LocalRepair
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Tailscale 一鍵修復";
+            Text = Program.ToolName;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             DoubleBuffered = true;
             BackColor = Color.White;
             heading = Face(25, true); strong = Face(15, true); body = Face(15, false); small = Face(13, false);
             Current = new Display();
             copy = MakeButton("複製結果", 23, 100, false);
+            notice = MakeButton("使用須知", 134, 100, false);
             retry = MakeButton("再檢查一次", 290, 119, false);
             close = MakeButton("完成", 420, 100, true);
             copy.Click += delegate
@@ -91,6 +96,7 @@ namespace LocalRepair
                 try { Clipboard.SetText(Summary()); copy.Text = "已複製"; }
                 catch { copy.Text = "複製失敗"; }
             };
+            notice.Click += delegate { ShowNotice(); };
             retry.Click += delegate { Inspect(); };
             close.Click += delegate { Close(); };
             AcceptButton = close;
@@ -106,11 +112,91 @@ namespace LocalRepair
         }
         private string Summary()
         {
-            string s = "Tailscale 一鍵修復  " + stamp + Environment.NewLine + Current.Title;
-            for (int i = 0; i < 3; i++) s += Environment.NewLine + labels[i] + "　" + Current.Values[i];
+            return DescribeResult(false);
+        }
+        private string DescribeResult(bool includeAddress)
+        {
+            string s = Program.ToolName + "  " + stamp + Environment.NewLine + Current.Title;
+            for (int i = 0; i < 3; i++)
+            {
+                string value = Current.Values[i];
+                if (!includeAddress && i == 2 && Current.Marks[i] == Mark.Ok) value = "已上線";
+                s += Environment.NewLine + labels[i] + "　" + value;
+            }
             return s + Environment.NewLine + Current.Help;
         }
-        private Button MakeButton(string caption, int left, int width, bool main)
+        private void ShowNotice()
+        {
+            var assembly = Assembly.GetExecutingAssembly();
+            string license;
+            using (var stream = assembly.GetManifestResourceStream("LICENSE"))
+            {
+                if (stream == null) license = "找不到內嵌授權條款，請查閱原始碼隨附的 LICENSE。";
+                else using (var reader = new StreamReader(stream)) license = reader.ReadToEnd();
+            }
+            using (var mono = new Font("Consolas", 14 * scale, FontStyle.Regular, GraphicsUnit.Pixel))
+            using (var dialog = new Form())
+            {
+                dialog.AutoScaleMode = AutoScaleMode.None;
+                dialog.Text = "使用須知 · " + Program.ToolName;
+                dialog.StartPosition = FormStartPosition.CenterParent;
+                dialog.ShowInTaskbar = false;
+                dialog.ShowIcon = false;
+                dialog.MinimizeBox = false;
+                dialog.MaximizeBox = false;
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.BackColor = Color.White;
+                var area = Screen.FromControl(this).WorkingArea;
+                int w = Math.Min(Px(664), area.Width - Px(48));
+                int h = Math.Min(Px(588), area.Height - Px(80));
+                dialog.ClientSize = new Size(w, h);
+                var header = new Label {
+                    Text = "使用須知", Font = heading, ForeColor = Ink,
+                    BackColor = Color.FromArgb(239, 247, 246), TextAlign = ContentAlignment.MiddleLeft,
+                    Padding = new Padding(Px(21), 0, 0, 0), Bounds = new Rectangle(0, 0, w, Px(70))
+                };
+                var info = new RichTextBox {
+                    AccessibleName = "操作風險、免責聲明與 MIT 授權條款",
+                    Font = body, ForeColor = Ink, BackColor = Color.White,
+                    BorderStyle = BorderStyle.None, WordWrap = true, DetectUrls = false,
+                    ScrollBars = RichTextBoxScrollBars.Vertical,
+                    Bounds = new Rectangle(Px(25), Px(88), w - Px(42), h - Px(164))
+                };
+                var version = new Label {
+                    Text = "版本 " + assembly.GetName().Version.ToString(3) + "   ·   MIT License",
+                    TextAlign = ContentAlignment.MiddleLeft, Font = small, ForeColor = Muted,
+                    Bounds = new Rectangle(Px(21), h - Px(58), w - Px(168), Px(39))
+                };
+                dialog.Controls.AddRange(new Control[] { header, info, version });
+                Action<string, Font, Color> append = delegate(string text, Font face, Color color)
+                {
+                    info.Select(info.TextLength, 0);
+                    info.SelectionFont = face;
+                    info.SelectionColor = color;
+                    info.SelectedText = text;
+                };
+                append("操作前請確認\n", strong, Teal);
+                append("請僅在您擁有或已獲授權管理的電腦與網路上使用。請先儲存工作、暫停檔案傳輸，並確認有其他方式可以登入這台電腦。\n\n", body, Ink);
+                append("連線可能中斷\n", strong, Teal);
+                append("工具可能啟動或重啟 Tailscale 服務，必要時會結束卡住的工作程序。遠端連線與檔案傳輸可能中斷，且不一定會自動恢復。請自行評估並承擔操作風險。\n\n", body, Ink);
+                append("非官方工具與免責聲明\n", strong, Teal);
+                append("本工具由第三方獨立開發，未獲 Tailscale Inc. 認可或背書。本工具按現狀提供，在法律允許的範圍內不提供任何保證。法律強制規定的權利與責任不受影響。\n\n", body, Ink);
+                append("授權條款原文\n\n", strong, Teal);
+                append(license, mono, Muted);
+                info.ReadOnly = true;
+                info.Select(0, 0);
+                info.ScrollToCaret();
+                var dismiss = MakeButton("關閉", 0, 100, true, dialog);
+                dismiss.Location = new Point(w - Px(124), h - Px(58));
+                dismiss.Visible = true;
+                dismiss.DialogResult = DialogResult.OK;
+                dialog.CancelButton = dismiss;
+                dialog.AcceptButton = dismiss;
+                dialog.ActiveControl = dismiss;
+                dialog.ShowDialog(this);
+            }
+        }
+        private Button MakeButton(string caption, int left, int width, bool main, Control owner = null)
         {
             var b = new Button {
                 Text = caption, Font = strong, Bounds = R(left, 353, width, 39), UseVisualStyleBackColor = false,
@@ -120,7 +206,7 @@ namespace LocalRepair
             b.FlatAppearance.BorderColor = main ? Teal : Color.FromArgb(189, 206, 206);
             b.FlatAppearance.MouseOverBackColor = main ? Color.FromArgb(0, 89, 79) : Color.FromArgb(240, 247, 247);
             b.FlatAppearance.MouseDownBackColor = main ? Color.FromArgb(0, 73, 67) : Color.FromArgb(226, 240, 239);
-            Controls.Add(b);
+            (owner ?? this).Controls.Add(b);
             return b;
         }
         internal void Render(Display d)
@@ -130,16 +216,16 @@ namespace LocalRepair
             if (d.Done)
             {
                 pulse.Stop(); watch.Stop(); stamp = DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss");
-                copy.Visible = retry.Visible = close.Visible = true;
+                copy.Visible = notice.Visible = retry.Visible = close.Visible = true;
                 close.Select();
             }
-            AccessibleDescription = Summary();
+            AccessibleDescription = DescribeResult(true);
             Invalidate();
         }
         private async void Inspect()
         {
             if (watch.IsRunning) return;
-            retry.Visible = close.Visible = copy.Visible = false; copy.Text = "複製結果";
+            retry.Visible = close.Visible = copy.Visible = notice.Visible = false; copy.Text = "複製結果";
             watch.Restart(); pulse.Start(); Render(new Display());
             try
             {
@@ -223,9 +309,7 @@ namespace LocalRepair
                 }
                 g.DrawLine(line, 0, Px(329), Px(548), Px(329));
             }
-            if (d.Done)
-                Words(g, stamp.Length >= 8 ? stamp.Substring(stamp.Length-8) + " 完成" : "", small, Muted, R(137, 353, 138, 39), false, false);
-            else
+            if (!d.Done)
             {
                 Words(g, "正在檢查這台電腦，請稍候", body, Muted, R(29, 350, 392, 43), false, false);
                 Words(g, ((int)watch.Elapsed.TotalSeconds).ToString() + " 秒", body, Muted, R(432, 350, 88, 43), true, false);

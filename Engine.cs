@@ -10,7 +10,7 @@ namespace LocalRepair
     {
         None = 0, Start = 1, Restart = 2, RecoveredWorker = 3, Recheck = 4,
         Declined = 10, NotAdmin = 11, Unsafe = 12, StartFailed = 13, StopFailed = 14,
-        Busy = 15, Failed = 16, StillWorking = 17
+        Busy = 15, Failed = 16, StillWorking = 17, Cancelled = 18
     }
     internal enum Mark { Waiting, Working, Ok, Attention, Error }
 
@@ -50,6 +50,7 @@ namespace LocalRepair
         bool Installed { get; }
         Snapshot ReadService();
         Probe Check(int ms);
+        bool ConfirmRepair(ServiceState state);
         void Pause(int ms);
         void Start();
         void Stop();
@@ -86,17 +87,20 @@ namespace LocalRepair
         {
             if (!m.Installed) return ActionCode.Unsafe;
             Snapshot initial = m.ReadService();
-            if (initial.State == ServiceState.Stopped) return EnsureStarted(m, ActionCode.Start);
             if (initial.State == ServiceState.Starting) return ActionCode.Recheck;
-            if (initial.State != ServiceState.Running && initial.State != ServiceState.Stopping)
+            if (initial.State != ServiceState.Running && initial.State != ServiceState.Stopping && initial.State != ServiceState.Stopped)
                 return ActionCode.Unsafe;
-            if (initial.Pid <= 0) return ActionCode.Unsafe;
+            if (initial.State != ServiceState.Stopped && initial.Pid <= 0) return ActionCode.Unsafe;
+            // Recheck after UAC and again after confirmation. A slow or replaced service
+            // must not be restarted based on stale observations.
+            if (initial.State == ServiceState.Running &&
+                (m.Check(8000).State != Link.Timeout || !initial.Same(m.ReadService()))) return ActionCode.Recheck;
+            if (!m.ConfirmRepair(initial.State)) return ActionCode.Cancelled;
+            if (!m.Installed || !initial.Same(m.ReadService())) return ActionCode.Recheck;
+            if (initial.State == ServiceState.Stopped) return EnsureStarted(m, ActionCode.Start);
             if (initial.State == ServiceState.Running)
             {
-                // Give a backend that recovered during UAC a final chance. Never stop a responsive client.
-                for (int i = 0; i < 2; ++i)
-                    if (m.Check(8000).State != Link.Timeout || !initial.Same(m.ReadService()))
-                        return ActionCode.Recheck;
+                if (m.Check(8000).State != Link.Timeout || !initial.Same(m.ReadService())) return ActionCode.Recheck;
                 try { m.Stop(); }
                 catch
                 {
@@ -192,10 +196,15 @@ namespace LocalRepair
         }
         private Display RepairFailed(ActionCode a)
         {
+            if (a == ActionCode.Cancelled)
+            {
+                Row(1, Mark.Attention, "已取消修復");
+                return Finish(Mark.Attention, "已保留服務現況", "工具沒有操作服務。請先儲存工作並確認有備用連線方式，再重新檢查。");
+            }
             if (a == ActionCode.Declined || a == ActionCode.NotAdmin)
             {
                 Row(1, Mark.Attention, "沒有管理員權限");
-                return Finish(Mark.Attention, "尚未執行修復", "Windows 未授權操作服務。可按「再檢查一次」，在權限提示中選「是」。");
+                return Finish(Mark.Attention, "尚未執行修復", "Windows 未授權操作服務。請先確認有權管理這台電腦，再決定是否重試。");
             }
             if (a == ActionCode.Busy || a == ActionCode.StillWorking)
             {
@@ -274,8 +283,8 @@ namespace LocalRepair
                 else if (s.State == ServiceState.Stopping) Row(0, Mark.Attention, "服務停在「正在停止」");
                 else return Finish(Mark.Attention, "服務仍在切換狀態", "稍後再檢查一次。工具沒有更改設定。");
                 if (checkOnly) return Finish(Mark.Attention, "服務需要修復", "本次只檢查狀態，未變更服務。");
-                d.Title = "正在修復 Tailscale";
-                d.Help = "如出現 Windows 權限提示，請選「是」。重啟服務時連線會短暫中斷，請稍候。";
+                d.Title = "準備修復 Tailscale";
+                d.Help = "修復可能中斷遠端操作與檔案傳輸。請先儲存工作，確認有權管理這台電腦及其他連回方式。";
                 Row(1, Mark.Working, "等待授權與服務回應");
                 ActionCode a = m.Elevate();
                 if (a != ActionCode.Start && a != ActionCode.Restart && a != ActionCode.RecoveredWorker && a != ActionCode.Recheck)

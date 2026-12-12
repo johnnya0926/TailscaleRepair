@@ -88,6 +88,14 @@ namespace LocalRepair
         {
             CheckStatus();
             CheckCommands();
+            foreach (var state in new [] { ServiceState.Stopped, ServiceState.Stopping, ServiceState.Running })
+            {
+                string notice = WindowsHost.RepairNotice(state);
+                Test("authorization " + state, notice.Contains("有權管理"));
+                Test("disruption " + state, notice.Contains("中斷") && notice.Contains("無法自行恢復"));
+                Test("specific action " + state, state == ServiceState.Stopped ?
+                    notice.Contains("重新連上") && !notice.Contains("強制結束") : notice.Contains("強制結束"));
+            }
             Console.WriteLine("Static parser tests: {0} of {1} passed.", count - failures, count);
             return failures == 0 ? 0 : 1;
         }

@@ -7,7 +7,7 @@ $target = Join-Path $folder.FullName 'TailscaleRepair.exe'
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $base = @('/nologo','/platform:x64','/optimize+','/warnaserror+','/codepage:65001','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Runtime.Serialization.dll','/r:System.Management.dll')
-    & $csc @base '/target:winexe' '/win32manifest:Repair.manifest' '/win32icon:Repair.ico' "/out:$target" Engine.cs WindowsHost.cs App.cs
+    & $csc @base '/target:winexe' '/win32manifest:Repair.manifest' '/win32icon:Repair.ico' '/resource:LICENSE,LICENSE' "/out:$target" Engine.cs WindowsHost.cs App.cs
     if ($LASTEXITCODE -ne 0) { throw 'Compile failed.' }
     Get-FileHash -LiteralPath $target -Algorithm SHA256
 } finally { Pop-Location }

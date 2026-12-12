@@ -1,40 +1,65 @@
-# Tailscale 一鍵修復工具
+# Tailscale 一鍵修復工具（非官方）
 
-一鍵檢查 Windows 上的 Tailscale 連線。服務卡住時會嘗試恢復連線，服務正常時會保留現有連線。
+在 Windows 上遇到 Tailscale 服務沒有回應，或一直停在「正在停止」時，可以用這個工具先檢查、再決定是否修復。連線正常時，工具會保留現有連線。
 
-**[下載 TailscaleRepair.exe](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　[版本紀錄](https://github.com/johnnya0926/TailscaleRepair/releases)
+這是獨立開發的工具，與 Tailscale Inc. 沒有隸屬關係，未獲該公司授權、贊助或背書。名稱中的 Tailscale 僅用於指明本工具適用的軟體。
 
-適用於 Windows x64、.NET Framework 4.8 和安裝在標準位置的 Tailscale。下載後雙擊 EXE 即可執行，免安裝。這是非官方工具。
+> **修復前請先儲存工作，並確認有其他方式連回電腦。** 重啟服務或強制結束卡住的子程序，可能中斷遠端桌面、SSH 或檔案傳輸，連線也可能無法自行恢復。請只在你有權管理的電腦上操作。若正在安裝、更新或移除 Tailscale，請等作業完成。
+
+**[下載最新版 Windows x64 執行檔](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
+
+## 適用情況
+
+| 看到的情況 | 工具會怎麼做 |
+| --- | --- |
+| Windows 的 Tailscale 服務已停止 | 詢問是否啟動服務。啟動後可能重新連上原有的 Tailscale 網路。 |
+| Windows 顯示服務執行中，但本機查詢連續逾時 | 取得權限並複查。使用者確認後，若同一服務仍沒有回應，嘗試正常重啟。 |
+| 服務卡在「正在停止」 | 等候約 20 秒。若仍卡住，核對服務及子程序身分後，才可能強制結束該子程序並嘗試重啟。 |
+| 需要登入、等待裝置核准、使用者已中斷連線，或服務已停用 | 顯示現況，保留設定，交由使用者或管理員處理。 |
+| 能上線但無法連到 NAS 或其他裝置 | 僅顯示本機狀態。工具不會測試遠端裝置、修改防火牆、變更存取規則或修復硬體。 |
 
 ## 使用方式
 
-1. 在需要修復的電腦上開啟工具。修復如果重啟服務，透過 Tailscale 進行的遠端操作會短暫中斷。
-2. 若顯示 Windows 使用者帳戶控制，請確認是自己剛啟動的 TailscaleRepair.exe。此工具沒有程式碼簽章。授權後會重新檢查服務，取消則不執行修復。
-3. 查看結果。綠色代表本機 Tailscale 回報已上線、通道已啟用、有 IP 且沒有健康提醒。工具不會對 NAS 或其他裝置發起測試，也無法保證每一台遠端裝置都可用。
+需要 Windows x64、.NET Framework 4.8，以及安裝在標準位置的 [Tailscale Windows 用戶端](https://tailscale.com/download/windows)。本工具不含原廠用戶端。
 
-可用「複製結果」取得摘要，內容可能包含本機 Tailscale IP。工具不會自行上傳紀錄、建立排程或常駐背景。
+1. 從本專案的 GitHub Releases 下載 TailscaleRepair.exe。執行檔未加數位簽章，請先核對下載來源與該版本的 SHA-256。若不相符，請勿執行。
+2. 雙擊 EXE 開始檢查。從 **v1.0.1** 起，工具在操作服務之前會另行詢問，預設選項為「否」。Windows 也可能先要求系統管理員權限。若不確定，請取消。
+3. 修復後查看結果。綠色代表本機回報已上線、通道啟用、有 IP 且沒有健康提醒。需要遠端存取時，請另外確認目標裝置能否使用。
+
+如需核對剛下載的檔案，可在該資料夾用 PowerShell 執行下列指令。
+
+~~~powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\TailscaleRepair.exe
+~~~
 
 ## 操作範圍
 
-- 使用標準安裝位置下的 tailscale.exe 查詢本機狀態。系統服務若已停止，會嘗試啟動。已停用的服務會保留原狀。
-- 服務仍在執行時，先做兩次有時間限制的查詢。若連續逾時，管理員程序會複查。若仍然沒有回應，才向 Windows 要求正常停止服務。
-- 服務持續卡在停止中約 20 秒後，檢查目前的服務 PID、程序路徑、父子關係、建立時間、工作階段與子程序參數。只允許結束可確認的單一 tailscaled.exe /subproc 工作程序。若辨識失敗，會停止強制處理。
-- 重啟後會以原使用者身分重新確認 Tailscale 的狀態。登入、裝置核准及手動中斷連線由使用者處理。工具沒有重設 VPN、變更防火牆、操作磁碟修復或重新啟動電腦的功能。
+工具會在本機查詢 Tailscale 狀態及 Windows 服務資訊。強制結束子程序前會核對服務 PID、執行檔路徑、父子關係、建立時間、工作階段及啟動參數。無法確認唯一的工作程序時，不會強制結束它。
+
+工具不會自行上傳診斷資料、建立排程、登出帳號或重設 VPN。Windows 與 Tailscale 本身的網路活動和記錄機制由各自的設定控制。
+
+畫面可能顯示本機 Tailscale IP。從 v1.0.1 起，「複製結果」會省略 IP，保留檢查時間及狀態。剪貼簿歷程和同步受 Windows 設定影響。公開回報問題前，請移除截圖或日誌中的帳號、IP、裝置名稱、金鑰及其他私人資訊。
+
+## 授權與責任範圍
+
+本專案中作者有權授權的程式碼、圖示與文件採用 [MIT License](LICENSE)。可使用、修改、再散布及商用。散布副本或實質部分時，須保留著作權及授權聲明。此授權不涵蓋 Tailscale 的商標、原廠軟體或服務。使用原廠產品時仍須遵守適用的[服務條款](https://tailscale.com/legal/terms)。
+
+本工具按現狀提供，不保證適用於所有環境、一定能修復問題或避免服務中斷。擔保與責任限制以 MIT 授權及適用法律為準。依法不得排除或限制的責任仍然適用。
 
 ## 編譯與驗證
 
-在解壓縮後的資料夾開啟 PowerShell，執行下列指令即可用本機 .NET Framework 編譯器產生單獨執行檔。編譯不需要下載套件。
+在原始碼資料夾以 PowerShell 執行下列指令。建置使用 Windows 的 .NET Framework 編譯器，會把 LICENSE 嵌入 EXE。測試使用模擬狀態及靜態範例，不會重啟實際服務。
 
 ~~~powershell
 .\build.ps1
 .\test.ps1
 ~~~
 
-輸出在 bin 資料夾。測試僅使用模擬狀態和靜態範例。另可選擇執行下列指令，在本機執行唯讀檢查，無圖形介面。
+若只想讀取本機狀態而不操作服務，請執行以下指令。使用下載版時，將路徑改成 EXE 所在位置。
 
 ~~~powershell
 $p = Start-Process -FilePath .\bin\TailscaleRepair.exe -ArgumentList '--check-only' -Wait -PassThru
 $p.ExitCode
 ~~~
 
-回傳 0 表示本機狀態正常，2 表示需留意或人工處理，3 表示檢查失敗。請以一般雙擊方式使用自動修復功能。
+回傳碼 0 表示本機狀態正常，2 表示需要留意或人工處理，3 表示檢查失敗。

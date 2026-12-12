@@ -137,6 +137,27 @@ namespace LocalRepair
         }
         public void Pause(int ms) { Thread.Sleep(ms); }
         public Snapshot ReadService() { return LocalService.Query(); }
+        internal static string RepairNotice(ServiceState state)
+        {
+            string action;
+            if (state == ServiceState.Stopped)
+                action = "Windows 服務已停止。啟動後，這台電腦可能會重新連上原有的 Tailscale 網路。";
+            else if (state == ServiceState.Running || state == ServiceState.Stopping)
+                action = (state == ServiceState.Running ? "本機服務持續未回應。工具會嘗試正常重啟服務。" :
+                    "服務停在「正在停止」。工具會等候服務停止，再嘗試啟動。") +
+                    "\r\n若服務仍卡住，工具可能會強制結束已核對身分的 Tailscale 子程序。";
+            else throw new InvalidOperationException();
+            return action + "\r\n\r\n遠端操作或檔案傳輸可能中斷，連線也可能無法自行恢復。" +
+                "\r\n請先儲存工作，並確認有其他方式連回電腦。若正在安裝或更新，請選「否」。" +
+                "\r\n\r\n你有權管理這台電腦，並要繼續修復嗎？";
+        }
+        public bool ConfirmRepair(ServiceState state)
+        {
+            if (!Environment.UserInteractive) return false;
+            return System.Windows.Forms.MessageBox.Show(RepairNotice(state), "Tailscale 一鍵修復工具（非官方）",
+                System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Warning,
+                System.Windows.Forms.MessageBoxDefaultButton.Button2) == System.Windows.Forms.DialogResult.Yes;
+        }
         public void Start() { if (!Installed) throw new InvalidOperationException(); LocalService.Start(); }
         public void Stop() { if (!Installed) throw new InvalidOperationException(); LocalService.Stop(); }
         public Probe Check(int ms)
