@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="142" viewBox="0 0 848 142" role="img" aria-labelledby="title">
+  <title id="title">Tailscale 一鍵修復工具（非官方） / Tailscale One-Click Repair (Unofficial)</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#073d3b"/>
+      <stop offset="1" stop-color="#102d37"/>
+    </linearGradient>
+  </defs>
+  <rect width="848" height="142" rx="14" fill="url(#bg)"/>
+  <g stroke="#7eedc9" stroke-opacity=".12" fill="none" stroke-width="1.5">
+    <circle cx="861" cy="113" r="70"/>
+    <circle cx="861" cy="113" r="94"/>
+    <circle cx="861" cy="113" r="118"/>
+  </g>
+  <!-- The check mark and open ring follow this project's MakeIcon.ps1. -->
+  <g transform="translate(24 23) scale(.75)">
+    <rect x="2" y="2" width="124" height="124" rx="27.5" fill="#006d60"/>
+    <path d="M106.84 67.75A43 43 0 1 1 77.29 23.1" stroke="#7eedc9" stroke-width="8" fill="none"/>
+    <g fill="#7eedc9">
+      <circle cx="106.84" cy="67.75" r="7.6"/>
+      <circle cx="77.29" cy="23.1" r="7.6"/>
+    </g>
+    <path d="M43 63l16 16 40-40" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Local rendering only. Use English when none of the Chinese tags match. -->
+  <switch font-family="Segoe UI, Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, Arial, sans-serif" fill="white">
+    <g systemLanguage="zh,zh-TW,zh-HK,zh-MO,zh-Hant,zh-Hant-TW,zh-CN,zh-SG,zh-Hans" xml:lang="zh-Hant">
+      <text x="144" y="65" font-size="36" font-weight="700">Tailscale 一鍵修復工具（非官方）</text>
+      <text x="145" y="104" font-size="21" fill="#b5e8df">Windows x64　·　先檢查本機服務，再決定是否修復</text>
+    </g>
+    <g xml:lang="en">
+      <text x="144" y="65" font-size="34" font-weight="700">Tailscale One-Click Repair (Unofficial)</text>
+      <text x="145" y="104" font-size="21" fill="#b5e8df">Windows x64  ·  Check the local service before you repair it</text>
+    </g>
+  </switch>
+</svg>
