@@ -11,13 +11,13 @@ body:
     attributes:
       label: "一開始遇到什麼情況？"
       options:
+        - "其他或不確定"
         - "服務卡在「正在停止」"
         - "服務執行中卻沒有回應，或查詢逾時"
         - "服務已停止或無法啟動"
         - "一直停在啟動中"
         - "中斷連線、需要登入或等待核准"
         - "已上線卻連不到 NAS 或遠端桌面"
-        - "其他或不確定"
     validations:
       required: true
   - type: dropdown
@@ -25,12 +25,12 @@ body:
     attributes:
       label: "最後能完成原本要做的事嗎？"
       options:
+        - "尚未確認或不確定"
         - "使用工具修復後，原本的工作已恢復"
         - "服務已恢復，但仍無法完成原本的工作"
         - "嘗試修復後，問題仍在"
         - "只看教學或檢查狀態就解決了"
         - "沒有執行修復，問題仍在"
-        - "尚未確認或不確定"
     validations:
       required: true
   - type: dropdown

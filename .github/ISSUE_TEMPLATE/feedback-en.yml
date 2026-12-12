@@ -11,13 +11,13 @@ body:
     attributes:
       label: "What did you notice first?"
       options:
+        - "Other or unsure"
         - "Service stuck on Stopping"
         - "Service running but unresponsive, or a status check timed out"
         - "Service stopped or failed to start"
         - "Stuck on Starting"
         - "Disconnected, signed out or waiting for approval"
         - "Online but unable to reach a NAS or Remote Desktop"
-        - "Other or unsure"
     validations:
       required: true
   - type: dropdown
@@ -25,12 +25,12 @@ body:
     attributes:
       label: "Could you do what you originally needed to do?"
       options:
+        - "Not tested yet or unsure"
         - "Yes, after a repair with the tool"
         - "The service recovered, but my original task still failed"
         - "I tried a repair and the problem persisted"
         - "The guide or a status check alone helped me resolve it"
         - "I did not attempt a repair and the issue remains"
-        - "Not tested yet or unsure"
     validations:
       required: true
   - type: dropdown
