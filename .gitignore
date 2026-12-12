@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.log
+*.user
+*.exe
+*.pdb
+icon-preview.png
