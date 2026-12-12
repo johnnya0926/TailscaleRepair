@@ -2,6 +2,8 @@
 
 [回專案首頁](../README.md)　·　[繁中故障排除](troubleshooting-zh-TW.md)　·　[简中故障排查](troubleshooting-zh-CN.md)　·　[English troubleshooting guide](troubleshooting-en.md)
 
+還沒下載？先看[服務卡住](troubleshooting-zh-TW.md#服務卡在正在停止)、[服務沒有回應或查詢逾時](troubleshooting-zh-TW.md#服務執行中卻沒有回應)、[服務無法啟動](troubleshooting-zh-TW.md#服務已停止或無法啟動)或[已上線卻連不到 NAS](troubleshooting-zh-TW.md#已上線卻連不到-nas)。
+
 [v1.1.0 下載頁](https://github.com/johnnya0926/TailscaleRepair/releases/tag/v1.1.0)　·　[執行內容](../README.md#操作範圍)　·　[原始碼](https://github.com/johnnya0926/TailscaleRepair/tree/0479231cf9af5d55bb9a21e27553901c2967325d)　·　[MIT 授權](../LICENSE)
 
 ## 第一次開啟時看到 Windows 警告
@@ -69,6 +71,10 @@
 如果第一列顯示「服務回應正常」，最後一列顯示「目前已中斷連線」，工具會保留這個狀態。若要上線，從 Windows 右下角系統匣開啟 Tailscale，按 <kbd>連線</kbd>，再回到工具按 <kbd>再檢查一次</kbd>。
 
 <img src="disconnected.png" width="548" alt="Windows 服務回應正常，Tailscale 目前已中斷連線，工具未重啟服務">
+
+## 這次有解決問題嗎？
+
+先重試原本的操作。若願意分享，可在 GitHub [回報症狀和結果](https://github.com/johnnya0926/TailscaleRepair/issues/new?template=feedback-zh-tw.yml)。只看教學也能回報。**送出後帳號和內容會公開**，請勿附上截圖、日誌或私人資料。工具不會自動回報。
 
 ## 需要請人協助時
 

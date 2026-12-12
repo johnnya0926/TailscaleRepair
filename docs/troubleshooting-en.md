@@ -10,6 +10,7 @@ To follow this guide in TailscaleRepair v1.1.0, select <kbd>English</kbd> at the
 | --- | --- |
 | Service stuck on **Stopping** in Windows Services | [Wait for the service to stop](#tailscale-service-stuck-on-stopping) |
 | Service shows **Running** but local status checks time out | [Check for repeated timeouts](#tailscale-windows-service-not-responding) |
+| [Both `failed to connect to local tailscaled` and `context deadline exceeded` appear](#tailscale-windows-service-not-responding) | [Check the local service first](#tailscale-windows-service-not-responding) |
 | Service is stopped, disabled, or fails to start | [Distinguish a stopped service from a disabled one](#tailscale-service-stopped-or-fails-to-start) |
 | Tailscale is stuck on **Starting** | [Check what is still starting](#tailscale-stuck-on-starting) |
 | Disconnected, signed out, or awaiting approval | [Reconnect or sign in](#disconnected-or-waiting-for-approval) |
@@ -67,9 +68,11 @@ If it stays stuck, the tool may forcibly end a child process after verifying its
 
 ## Tailscale Windows service not responding
 
-Windows can report **Running** while local status checks time out. If you see **Two consecutive timeouts**, the tool asks for permission and checks again. A single timeout or a general query error does not trigger a restart on its own.
+If `tailscale status` reports both `local tailscaled` and `context deadline exceeded`, the query timed out. That alone doesn't tell you whether the service is stuck.
 
-If you already ran `tailscale status` and the error mentions both `local tailscaled` and `context deadline exceeded`, start with this check.
+Press <kbd>Win</kbd> + <kbd>R</kbd>, type `services.msc` and press <kbd>Enter</kbd>. Find **Tailscale** and read the **Status** column without stopping or restarting anything. If it's stopped or won't start, see [service startup problems](#tailscale-service-stopped-or-fails-to-start). **Do not restart the service if Tailscale is your only way back into this PC.**
+
+Windows can report **Running** while local status checks time out. If you see **Two consecutive timeouts**, the tool asks for permission and checks again. A single timeout or a general query error does not trigger a restart on its own.
 
 <img src="prepare-en.png" width="548" alt="Simulated check showing two timeouts and a pending request for permission to repair">
 
@@ -111,5 +114,13 @@ See [Tailscale's device connectivity guide](https://tailscale.com/docs/reference
 ---
 
 Select <kbd>Copy results</kbd> to share a summary. Since v1.0.1, the copied text omits the local Tailscale IP. Screenshots may still show it. Review what you share and remove addresses, account details, device names, and keys. Select <kbd>Usage notes</kbd> for the risks and the original MIT license, which stays in English. Select <kbd>Done</kbd> to close the tool.
+
+## Share your result (optional)
+
+Whether or not the repair worked, you can [share your result on GitHub](https://github.com/johnnya0926/TailscaleRepair/issues/new?template=feedback-en.yml). You can skip this step. The tool does not track or automatically send repair results.
+
+**Your submission will be public.** Leave out logs, screenshots, account details, device names, IP addresses, keys, and other private information.
+
+---
 
 This independent tool is not affiliated with or endorsed by Tailscale Inc. It cannot guarantee recovery. The [MIT license](../LICENSE) applies to this project. Any liability that cannot be excluded by law remains in effect.

@@ -8,6 +8,7 @@
 | --- | --- |
 | Windows 中的 Tailscale 服务一直显示“正在停止” | [服务卡住](#服务卡在正在停止) |
 | 服务显示正在运行，但查询状态时超时 | [服务无响应](#服务正在运行但无响应) |
+| [同时出现 `failed to connect to local tailscaled` 和 `context deadline exceeded`](#服务正在运行但无响应) | [先查本机服务状态](#服务正在运行但无响应) |
 | 服务已停止、已禁用或启动失败 | [服务无法启动](#服务已停止或无法启动) |
 | Tailscale 一直显示 Starting | [等待启动](#一直停在启动中) |
 | 已断开连接、需要登录或等待设备审批 | [连接和账号](#断开连接或需要登录) |
@@ -63,9 +64,11 @@ $expected = '75e845eb0091ae5e1665dd088496b304cc0942c53507ebe1979d9142768e5ad5'
 
 ## 服务正在运行但无响应
 
-Windows 显示服务正在运行，本机状态查询仍可能超时。看到“连续两次查询超时”时，工具会准备修复。单次超时或普通查询错误不会直接触发重启。
+如果 `tailscale status` 的错误信息中同时包含 `local tailscaled` 和 `context deadline exceeded`，说明这次查询超时，仅凭这一点还无法确定服务卡住了。
 
-如果你运行过 `tailscale status`，错误信息中同时包含 `local tailscaled` 和 `context deadline exceeded`，也可以从这里开始检查。
+按 <kbd>Win</kbd> + <kbd>R</kbd>，输入 `services.msc` 后按 <kbd>Enter</kbd>。找到 **Tailscale**，先看“状态”栏，无需点击停止或重新启动。如果服务已停止或无法启动，请看[服务启动问题](#服务已停止或无法启动)。**如果只能通过 Tailscale 远程操作，请先不要重启服务。**
+
+Windows 显示服务正在运行，本机状态查询仍可能超时。看到“连续两次查询超时”时，工具会准备修复。单次超时或普通查询错误不会直接触发重启。
 
 <img src="prepare-zh-CN.png" width="548" alt="模拟画面。连续两次查询超时，工具正在等待授权和服务响应">
 
@@ -107,5 +110,13 @@ Windows 显示服务正在运行，本机状态查询仍可能超时。看到“
 ---
 
 需要帮助时，可点 <kbd>复制结果</kbd>。从 v1.0.1 起，复制的文字会省略本机 Tailscale IP，截图中仍可能包含 IP。分享前请遮挡账号、设备名称、IP 和密钥。点 <kbd>使用须知</kbd> 可查看操作风险和英文版 MIT 许可证原文。点 <kbd>完成</kbd> 关闭工具。
+
+## 自愿反馈修复结果
+
+无论问题是否解决，都可以[在 GitHub 反馈结果](https://github.com/johnnya0926/TailscaleRepair/issues/new?template=feedback-zh-cn.yml)。你可以跳过这一步，工具不会跟踪或自动上传修复结果。
+
+**提交后内容会公开。** 请勿附上日志、截图、账号、设备名称、IP、密钥或其他私人信息。
+
+---
 
 本工具由第三方独立开发，与 Tailscale Inc. 无隶属关系，未获其认可或赞助。工具不保证修复成功。依法不得排除或限制的责任仍然适用。[MIT 许可证](../LICENSE)　·　[许可及责任范围](../README.md#授權與責任範圍)
