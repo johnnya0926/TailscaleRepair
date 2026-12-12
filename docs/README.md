@@ -2,9 +2,23 @@
 
 [回專案首頁](../README.md)　·　[繁中故障排除](troubleshooting-zh-TW.md)　·　[简中故障排查](troubleshooting-zh-CN.md)　·　[English troubleshooting guide](troubleshooting-en.md)
 
-[下載與核對 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases/latest)　·　[MIT 授權](../LICENSE)
+[v1.1.0 下載頁](https://github.com/johnnya0926/TailscaleRepair/releases/tag/v1.1.0)　·　[執行內容](../README.md#操作範圍)　·　[原始碼](https://github.com/johnnya0926/TailscaleRepair/tree/0479231cf9af5d55bb9a21e27553901c2967325d)　·　[MIT 授權](../LICENSE)
 
-從上方下載頁取得 **TailscaleRepair.exe**。執行檔未加數位簽章，請先[核對 SHA-256](../README.md#使用方式)，若不符就不要執行。雙擊檔案會開始檢查。先看視窗最上方的結論，再從下表找到你的畫面。
+## 第一次開啟時看到 Windows 警告
+
+**先看提示文字，別只看顏色。** v1.1.0 的 `TailscaleRepair.exe` 未加數位簽章。若畫面已關閉，不必為了重現警告再次執行。
+
+| 畫面寫什麼 | 建議怎麼做 |
+| --- | --- |
+| 「未知的發行者」或 SmartScreen 顯示「Windows 已保護您的電腦」 | 先取消，核對下載來源、版本與 SHA-256。這些訊息可能與簽章或信譽有關，無法單憑它們判斷檔案是否安全。 |
+| 「是否允許此應用程式變更您的裝置？」 | 這是 Windows 的權限請求。若你只想檢查或不確定，請選「否」。即使授權，v1.1.0 在變更服務前仍會另行詢問。 |
+| 偵測到威脅、已隔離，或受到管理員原則封鎖 | 停止操作，保留防護設定。查看 [Windows 安全性的保護歷程記錄](https://support.microsoft.com/zh-tw/windows/security/windows-security/protection-history-in-the-windows-security-app)，或向裝置管理員確認。 |
+
+在下載資料夾用 PowerShell [核對 v1.1.0 的 SHA-256](troubleshooting-zh-TW.md#windows-安全性警告)。不相符、無法核對或仍有疑慮時，請勿執行。雜湊相符也不應忽略威脅警報。
+
+## 如何看檢查結果
+
+雙擊檔案會開始檢查。先看視窗最上方的結論，再從下表找到你的畫面。
 
 **切換介面語言**　v1.1.0 第一次開啟時會依 Windows 顯示語言選擇繁體中文或簡體中文，其他語言預設顯示英文。主視窗右上角的 <kbd>繁中</kbd>、<kbd>简中</kbd>、<kbd>English</kbd> 在檢查中或顯示結果後都能使用。切換語言不會重做檢查。
 

@@ -16,11 +16,39 @@
 > [!WARNING]
 > **若這條 Tailscale 連線是你唯一的遠端操作方式，請先選「否」。** 修復可能中斷遠端桌面、SSH 和檔案傳輸，連線未必會自行恢復。請先儲存工作、暫停傳輸，並確保能在現場操作或透過其他方式連回電腦。若正在安裝、更新或移除 Tailscale，請等作業完成。
 
+## Windows 安全性警告
+
+**先看訊息內容，別單憑紅色或黃色判斷。** v1.1.0 的 `TailscaleRepair.exe` 未加數位簽章。若警告已消失，不必為了截圖重跑程式。
+
+| 提示 | 意義與下一步 |
+| --- | --- |
+| 未知的發行者 | Windows 無法透過受信任的簽章確認發行者。先取消並核對檔案。 |
+| [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) 顯示「Windows 已保護您的電腦」或無法辨識應用程式 | 新檔案可能尚未累積足夠的信譽。先核對來源與版本，無法判斷時不要執行。 |
+| [使用者帳戶控制（UAC）](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works) 詢問是否允許變更裝置 | 這是要求管理員權限。若只需要檢查，請選「否」。允許後，仍須在工具的確認視窗另行同意，才會操作服務。 |
+| 明確的威脅名稱、隔離通知或系統管理員封鎖 | **立即停止，勿關閉防護、加入排除清單或還原隔離檔案。** 查看 [Windows 安全性 → 保護歷程記錄](https://support.microsoft.com/zh-tw/windows/security/windows-security/protection-history-in-the-windows-security-app)，公司電腦請洽管理員。 |
+
+### 不開啟 EXE 就能核對檔案
+
+從本專案的 [v1.1.0 發布頁](https://github.com/johnnya0926/TailscaleRepair/releases/tag/v1.1.0)下載 `TailscaleRepair.exe`。在下載資料夾開啟一般 PowerShell，執行以下兩行，與該版的 [SHA256SUMS.txt](https://github.com/johnnya0926/TailscaleRepair/releases/download/v1.1.0/SHA256SUMS.txt) 比對。
+
+~~~powershell
+$expected = '75e845eb0091ae5e1665dd088496b304cc0942c53507ebe1979d9142768e5ad5'
+(Get-FileHash -LiteralPath '.\TailscaleRepair.exe' -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expected
+~~~
+
+**True** 只表示內容與公布的校驗值相符，不能驗證發行者身分或保證安全。**False 或錯誤** 時請勿執行。請確認檔名和版本，若仍不符請捨棄檔案並重新下載。其他版本請用[該版本的校驗值](https://github.com/johnnya0926/TailscaleRepair/releases)。
+
+### 程式會做什麼
+
+[本機檢查](https://github.com/johnnya0926/TailscaleRepair/blob/v1.1.0/WindowsHost.cs)讀取 Windows 服務和安裝資訊，再執行 `tailscale.exe status --json --peers=false`。逾時時會嘗試結束自己啟動的查詢。若同意[修復](https://github.com/johnnya0926/TailscaleRepair/blob/v1.1.0/Engine.cs#L86-L136)，工具可能啟動或重啟服務。若停止程序持續卡住，還可能結束已核對身分的唯一工作子程序。工具不會自行上傳診斷資料，也不會改動防火牆或登出帳號。
+
+[完整執行範圍](../README.md#操作範圍)　·　[v1.1.0 原始碼](https://github.com/johnnya0926/TailscaleRepair/tree/0479231cf9af5d55bb9a21e27553901c2967325d)　·　[下載原始碼 ZIP](https://github.com/johnnya0926/TailscaleRepair/archive/refs/tags/v1.1.0.zip)
+
 ## 開始檢查
 
 本教學適用於非官方工具 TailscaleRepair v1.1.0。需要 Windows x64、.NET Framework 4.8，以及安裝在標準位置的 Tailscale。只在你有權管理的電腦上操作。
 
-1. 從[版本下載頁](https://github.com/johnnya0926/TailscaleRepair/releases/latest)下載 **TailscaleRepair.exe**。執行檔未加數位簽章，請先按[核對方式](../README.md#使用方式)比對該版本的 SHA-256。若不符，請勿執行。
+1. 先[核對檔案並閱讀警告](#windows-安全性警告)。若仍有疑慮，請先取消。
 2. 雙擊檔案開始檢查。第一次開啟時，工具會依 Windows 顯示語言選擇繁體中文或簡體中文，其他語言預設顯示英文。檢查中或顯示結果後，都可在主視窗右上角按 <kbd>繁中</kbd>、<kbd>简中</kbd> 或 <kbd>English</kbd>。切換語言不會重做檢查。
 3. Windows 可能先要求系統管理員權限，提示語言由 Windows 決定。若此時取消，可能顯示「尚未執行修復」。
 4. 從 v1.0.1 起，如果複查後仍需修復，工具會另行詢問是否繼續。選 <kbd>否</kbd>（預設）會保留服務現況。選 <kbd>是</kbd> 後，工具仍會核對狀態再決定是否操作。v1.1.0 的修復確認視窗也可以切換語言，只對該視窗有效。[查看確認與取消畫面](README.md#準備修復)。

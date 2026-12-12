@@ -18,16 +18,41 @@ To follow this guide in TailscaleRepair v1.1.0, select <kbd>English</kbd> at the
 > [!WARNING]
 > **Choose No if Tailscale is your only way back into this PC.** Restarting the service or forcibly ending a stuck worker can interrupt Remote Desktop, SSH, and file transfers. Connections may stay down. Save your work, pause transfers, and arrange local access or a backup connection. Wait for any Tailscale installation, update, or removal to finish.
 
+## Windows security warnings
+
+**Use the wording of the warning to decide what to do.** The v1.1.0 release of `TailscaleRepair.exe` is unsigned. The color alone cannot identify the cause. If you dismissed the prompt, you do not need to rerun the app to capture it.
+
+| Message | What to do |
+| --- | --- |
+| Unknown publisher | Windows cannot verify the publisher through a trusted signature. Cancel and check the source and file first. |
+| [SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) says “Windows protected your PC” or reports an unrecognized app | A new file may have limited reputation. Check its origin and version. If in doubt, leave it closed. |
+| [User Account Control (UAC)](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works) asks to make changes to your device | This is a request for administrator access. Choose **No** if you only want a check. Even if you grant access, v1.1.0 asks separately before changing the service. |
+| A named threat, quarantine notice or administrator block | **Stop. Keep protection enabled.** Do not add an exclusion or restore a quarantined file. Check [Protection History in Windows Security](https://support.microsoft.com/en-us/windows/security/windows-security/protection-history-in-the-windows-security-app) or contact your administrator. |
+
+### Verify the download without running the EXE
+
+Download `TailscaleRepair.exe` from the [v1.1.0 release](https://github.com/johnnya0926/TailscaleRepair/releases/tag/v1.1.0). Open a normal PowerShell window in the download folder. These two lines compare the file with the SHA-256 published in [SHA256SUMS.txt](https://github.com/johnnya0926/TailscaleRepair/releases/download/v1.1.0/SHA256SUMS.txt).
+
+~~~powershell
+$expected = '75e845eb0091ae5e1665dd088496b304cc0942c53507ebe1979d9142768e5ad5'
+(Get-FileHash -LiteralPath '.\TailscaleRepair.exe' -Algorithm SHA256 -ErrorAction Stop).Hash -eq $expected
+~~~
+
+**True** means the file matches the published checksum. It cannot prove publisher identity or guarantee safety. **False or an error** means you should stop. Check the filename and version. If the mismatch persists, discard the file and download it again from the project. For another version, use its [own release page](https://github.com/johnnya0926/TailscaleRepair/releases).
+
+### What the app runs
+
+[During a check](https://github.com/johnnya0926/TailscaleRepair/blob/v1.1.0/WindowsHost.cs), the app reads Windows service and installation details and runs `tailscale.exe status --json --peers=false`. On timeout, it may end the status query it launched. With `--check-only`, it never requests elevation or starts or stops the service.
+
+[After you confirm a repair](https://github.com/johnnya0926/TailscaleRepair/blob/v1.1.0/Engine.cs#L86-L136), it may start or restart the service. If the service stays stuck while stopping, it may terminate a single verified worker process. Remote access may drop. The tool does not upload diagnostics, sign you out or change firewall rules.
+
+[Full v1.1.0 source](https://github.com/johnnya0926/TailscaleRepair/tree/0479231cf9af5d55bb9a21e27553901c2967325d) · [Download source ZIP](https://github.com/johnnya0926/TailscaleRepair/archive/refs/tags/v1.1.0.zip) · [UI and clipboard code](https://github.com/johnnya0926/TailscaleRepair/blob/v1.1.0/App.cs)
+
 ## Run a check
 
 This unofficial tool requires Windows x64, .NET Framework 4.8, and Tailscale installed in its default folder. Only run the tool on a PC you own or have permission to manage.
 
-1. Get **TailscaleRepair.exe** from [GitHub Releases](https://github.com/johnnya0926/TailscaleRepair/releases/latest). The executable is unsigned. In PowerShell, run the following command from your download folder and compare the result with the SHA-256 for that release. Stop if the values differ.
-
-   ~~~powershell
-   Get-FileHash -Algorithm SHA256 -LiteralPath .\TailscaleRepair.exe
-   ~~~
-
+1. [Check the file and review the warning](#windows-security-warnings) first. If you still have doubts, cancel.
 2. Double-click the file to check the local service. On first launch, the app follows the Windows display language for Traditional and Simplified Chinese. It defaults to English for all other languages.
 3. Windows may ask for administrator access in its own display language. If you decline, the tool may show **Repair did not start**.
 4. Since v1.0.1, the tool asks for separate confirmation if the service still needs attention. Choose <kbd>No</kbd> (the default) to leave the service alone, or <kbd>Yes</kbd> to allow a repair attempt. The tool checks the service again before acting. In v1.1.0, you can change the language of the confirmation dialog without affecting the main window or the default choice.
