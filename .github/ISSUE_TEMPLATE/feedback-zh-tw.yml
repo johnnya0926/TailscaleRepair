@@ -1,0 +1,47 @@
+name: "繁中｜回報修復結果"
+description: "選擇原本的症狀和最後的結果。只看過教學也可以回報。"
+title: "[繁中] Tailscale 排查結果"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **送出後，GitHub 使用者名稱與內容都會公開。** 回報完全自願。請勿在標題或回覆中放入截圖、日誌、IP、裝置名稱、帳號或金鑰。
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: "一開始遇到什麼情況？"
+      options:
+        - "服務卡在「正在停止」"
+        - "服務執行中卻沒有回應，或查詢逾時"
+        - "服務已停止或無法啟動"
+        - "一直停在啟動中"
+        - "中斷連線、需要登入或等待核准"
+        - "已上線卻連不到 NAS 或遠端桌面"
+        - "其他或不確定"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: "最後能完成原本要做的事嗎？"
+      options:
+        - "使用工具修復後，原本的工作已恢復"
+        - "服務已恢復，但仍無法完成原本的工作"
+        - "嘗試修復後，問題仍在"
+        - "只看教學或檢查狀態就解決了"
+        - "沒有執行修復，問題仍在"
+        - "尚未確認或不確定"
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: "使用哪個版本？"
+      options:
+        - "v1.1.0"
+        - "v1.0.1"
+        - "v1.0.0"
+        - "只看教學，沒有執行工具"
+        - "其他版本或不確定"
+    validations:
+      required: false
