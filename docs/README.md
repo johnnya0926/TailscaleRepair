@@ -2,7 +2,9 @@
 
 [回專案首頁](../README.md)　·　[下載與核對 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases/latest)　·　[MIT 授權](../LICENSE)
 
-雙擊 **TailscaleRepair.exe** 就會開始檢查。先看視窗最上方的結論，再從下表找到你的畫面。這五張圖使用 v1.0.1 的介面和模擬資料，範例 IP 與時間僅供示意。
+雙擊 **TailscaleRepair.exe** 就會開始檢查。先看視窗最上方的結論，再從下表找到你的畫面。
+
+以下五張圖使用 v1.0.1 的介面和模擬資料。示意圖只顯示「已上線」，實際使用時，旁邊可能還會顯示這台電腦的 Tailscale IP。
 
 | 你看到的標題 | 接下來怎麼做 |
 | --- | --- |
