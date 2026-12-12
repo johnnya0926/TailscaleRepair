@@ -1,6 +1,6 @@
 # Windows 上的 Tailscale 無法連線怎麼辦？
 
-[English](troubleshooting-en.md)　·　[工具首頁](../README.md)　·　[五種畫面對照](README.md)　·　[下載與核對 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases/latest)
+[简中故障排查](troubleshooting-zh-CN.md)　·　[English troubleshooting guide](troubleshooting-en.md)　·　[工具首頁](../README.md)　·　[五種畫面對照](README.md)　·　[下載與核對 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases/latest)
 
 先看你遇到的情況。如果這台電腦已經上線，只有某台 NAS 或某個共用資料夾打不開，可以直接看[遠端存取檢查](#已上線卻連不到-nas)，省去重啟服務的步驟。
 
@@ -18,11 +18,14 @@
 
 ## 開始檢查
 
-本教學適用於非官方工具 TailscaleRepair v1.0.1。需要 Windows x64、.NET Framework 4.8，以及安裝在標準位置的 Tailscale。只在你有權管理的電腦上操作。
+本教學適用於非官方工具 TailscaleRepair v1.1.0。需要 Windows x64、.NET Framework 4.8，以及安裝在標準位置的 Tailscale。只在你有權管理的電腦上操作。
 
 1. 從[版本下載頁](https://github.com/johnnya0926/TailscaleRepair/releases/latest)下載 **TailscaleRepair.exe**。執行檔未加數位簽章，請先按[核對方式](../README.md#使用方式)比對該版本的 SHA-256。若不符，請勿執行。
-2. 雙擊檔案開始檢查。Windows 可能先詢問是否授予管理員權限。若此時取消，可能顯示「尚未執行修復」。
-3. 如果複查後仍需修復，工具會另外詢問是否繼續。選 <kbd>否</kbd>（預設）會保留服務現況。選 <kbd>是</kbd> 後，工具仍會核對狀態再決定是否操作。[查看確認與取消畫面](README.md#準備修復)。
+2. 雙擊檔案開始檢查。第一次開啟時，工具會依 Windows 顯示語言選擇繁體中文或簡體中文，其他語言預設顯示英文。檢查中或顯示結果後，都可在主視窗右上角按 <kbd>繁中</kbd>、<kbd>简中</kbd> 或 <kbd>English</kbd>。切換語言不會重做檢查。
+3. Windows 可能先要求系統管理員權限，提示語言由 Windows 決定。若此時取消，可能顯示「尚未執行修復」。
+4. 從 v1.0.1 起，如果複查後仍需修復，工具會另行詢問是否繼續。選 <kbd>否</kbd>（預設）會保留服務現況。選 <kbd>是</kbd> 後，工具仍會核對狀態再決定是否操作。v1.1.0 的修復確認視窗也可以切換語言，只對該視窗有效。[查看確認與取消畫面](README.md#準備修復)。
+
+主視窗會將手動選擇的語言存入 `%LOCALAPPDATA%\TailscaleRepair\language.txt`，檔案只記錄 `zh-Hant`、`zh-Hans` 或 `en`。若無法寫入，選擇只在本次執行時有效。
 
 ## 服務卡在「正在停止」
 
@@ -39,7 +42,11 @@ Windows 顯示服務正在執行，仍可能發生本機狀態查詢逾時。看
 
 <img src="prepare.png" width="548" alt="模擬畫面。連續兩次查詢逾時，工具正在等待授權與服務回應">
 
-若同意修復後同一服務仍無回應，工具會先嘗試正常重啟。看到「Tailscale 已恢復連線」時，第一列橘色驚嘆號記錄的是先前的逾時。請看最後一列是否已上線，再重試原本的工作。若顯示「服務仍未回應」，請稍後再試，並參考 [Tailscale 官方 Windows 故障排除](https://tailscale.com/docs/reference/troubleshooting/windows)。
+若同意修復後同一服務仍無回應，工具會先嘗試正常重啟。若顯示「服務仍未回應」，請稍後再試，並參考 [Tailscale 官方 Windows 故障排除](https://tailscale.com/docs/reference/troubleshooting/windows)。
+
+看到「Tailscale 已恢復連線」時，第一列橘色驚嘆號記錄的是先前的逾時。第二列說明工具做了什麼。請確認最後一列顯示「已上線」，再重試原本的工作。
+
+<img src="restored.png" width="548" alt="模擬畫面。第一列記錄先前的逾時，第二列顯示已重新啟動服務，第三列顯示本機已上線">
 
 ## 服務已停止或無法啟動
 
@@ -72,6 +79,6 @@ Windows 顯示服務正在執行，仍可能發生本機狀態查詢逾時。看
 
 ---
 
-**需要協助時**可按 <kbd>複製結果</kbd>。v1.0.1 的複製文字會省略本機 IP，實際畫面仍可能顯示 IP。公開分享前請遮蔽帳號、裝置名稱、IP 和金鑰。
+**需要協助時**可按 <kbd>複製結果</kbd>。從 v1.0.1 起，複製文字會省略本機 Tailscale IP，實際畫面仍可能顯示 IP。公開分享前請遮蔽帳號、裝置名稱、IP 和金鑰。按 <kbd>使用須知</kbd> 可查看操作風險和英文版 MIT 授權原文。按 <kbd>完成</kbd> 關閉工具。
 
-本工具由第三方獨立開發，與 Tailscale Inc. 無隸屬關係，未獲其背書。修復結果取決於實際故障原因。[授權與責任範圍](../README.md#授權與責任範圍)
+本工具由第三方獨立開發，與 Tailscale Inc. 無隸屬關係，未獲其背書。工具不保證修復成功。依法不得排除或限制的責任仍然適用。[MIT 授權](../LICENSE)　·　[授權與責任範圍](../README.md#授權與責任範圍)
