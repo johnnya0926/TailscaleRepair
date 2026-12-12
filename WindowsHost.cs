@@ -125,6 +125,13 @@ namespace LocalRepair
         internal static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Tailscale");
         internal static readonly string Daemon = Path.Combine(Folder, "tailscaled.exe");
         private static readonly string Cli = Path.Combine(Folder, "tailscale.exe");
+        private readonly Func<UiLanguage> getLanguage;
+        internal WindowsHost() : this(delegate { return UiLanguage.Traditional; }) { }
+        internal WindowsHost(Func<UiLanguage> getLanguage)
+        {
+            if (getLanguage == null) throw new ArgumentNullException("getLanguage");
+            this.getLanguage = getLanguage;
+        }
         private static bool SamePath(string a, string b) { return String.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
         public bool Installed
         {
@@ -139,7 +146,38 @@ namespace LocalRepair
         public Snapshot ReadService() { return LocalService.Query(); }
         internal static string RepairNotice(ServiceState state)
         {
+            return RepairNotice(state, UiLanguage.Traditional);
+        }
+        internal static string RepairNotice(ServiceState state, UiLanguage language)
+        {
             string action;
+            if (language == UiLanguage.English)
+            {
+                if (state == ServiceState.Stopped)
+                    action = "The Windows service has stopped. Starting it may reconnect this PC to its existing Tailscale network.";
+                else if (state == ServiceState.Running || state == ServiceState.Stopping)
+                    action = (state == ServiceState.Running ? "Tailscale is not responding. The tool will try to restart the service normally." :
+                        "The service is stuck while stopping. The tool will wait for it to stop, then try to start it.") +
+                        "\r\nIf it stays stuck, the tool may force the Tailscale worker process to exit after verifying its identity.";
+                else throw new InvalidOperationException();
+                return action + "\r\n\r\nRemote sessions and file transfers may be interrupted. Your connection may not recover automatically." +
+                    "\r\nSave your work and make sure you have another way to access this PC. Choose No if Tailscale is being installed or updated." +
+                    "\r\n\r\nAre you authorized to manage this PC and ready to proceed?";
+            }
+            if (language == UiLanguage.Simplified)
+            {
+                if (state == ServiceState.Stopped)
+                    action = "Windows 服务已停止。启动后，这台电脑可能会重新连接到原有的 Tailscale 网络。";
+                else if (state == ServiceState.Running || state == ServiceState.Stopping)
+                    action = (state == ServiceState.Running ? "本机服务持续无响应。工具会尝试正常重启服务。" :
+                        "服务卡在“正在停止”状态。工具会等待服务停止，再尝试启动。") +
+                        "\r\n如果服务仍然卡住，工具可能会强制结束已核实身份的 Tailscale 子进程。";
+                else throw new InvalidOperationException();
+                return action + "\r\n\r\n远程操作或文件传输可能中断，连接也可能无法自动恢复。" +
+                    "\r\n请先保存工作，并确认有其他方式可以重新连接这台电脑。如果正在安装或更新，请选择“否”。" +
+                    "\r\n\r\n你有权管理这台电脑，并要继续修复吗？";
+            }
+            if (language != UiLanguage.Traditional) throw new ArgumentOutOfRangeException("language");
             if (state == ServiceState.Stopped)
                 action = "Windows 服務已停止。啟動後，這台電腦可能會重新連上原有的 Tailscale 網路。";
             else if (state == ServiceState.Running || state == ServiceState.Stopping)
@@ -154,9 +192,8 @@ namespace LocalRepair
         public bool ConfirmRepair(ServiceState state)
         {
             if (!Environment.UserInteractive) return false;
-            return System.Windows.Forms.MessageBox.Show(RepairNotice(state), "Tailscale 一鍵修復工具（非官方）",
-                System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Warning,
-                System.Windows.Forms.MessageBoxDefaultButton.Button2) == System.Windows.Forms.DialogResult.Yes;
+            using (var dialog = new RepairConfirmation(state, getLanguage()))
+                return dialog.ShowDialog() == System.Windows.Forms.DialogResult.Yes && dialog.Confirmed;
         }
         public void Start() { if (!Installed) throw new InvalidOperationException(); LocalService.Start(); }
         public void Stop() { if (!Installed) throw new InvalidOperationException(); LocalService.Stop(); }
@@ -257,21 +294,38 @@ namespace LocalRepair
         }
         internal static ActionCode AdminRepair()
         {
+            return AdminRepair(UiLanguage.Traditional);
+        }
+        internal static ActionCode AdminRepair(UiLanguage language)
+        {
             if (!IsAdmin()) return ActionCode.NotAdmin;
+            if (!Environment.UserInteractive) return ActionCode.Cancelled;
             bool first;
             using (var single = new Mutex(true, @"Global\TsLocalRepairAdmin_65D7C6B2", out first))
             {
                 if (!first) return ActionCode.Busy;
-                try { return Recovery.Run(new WindowsHost()); }
+                try { return Recovery.Run(new WindowsHost(delegate { return language; })); }
                 finally { single.ReleaseMutex(); }
+            }
+        }
+        internal static string RecoveryArgument(UiLanguage language)
+        {
+            switch (language)
+            {
+                case UiLanguage.Traditional: return "--service-recovery";
+                case UiLanguage.Simplified: return "--service-recovery-zh-Hans";
+                case UiLanguage.English: return "--service-recovery-en";
+                default: throw new ArgumentOutOfRangeException("language");
             }
         }
         public ActionCode Elevate()
         {
             try
             {
-                if (IsAdmin()) return AdminRepair();
-                var info = new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath, "--service-recovery") {
+                if (!Environment.UserInteractive) return ActionCode.Cancelled;
+                UiLanguage language = getLanguage();
+                if (IsAdmin()) return AdminRepair(language);
+                var info = new ProcessStartInfo(System.Windows.Forms.Application.ExecutablePath, RecoveryArgument(language)) {
                     Verb = "runas", UseShellExecute = true, WorkingDirectory = Environment.SystemDirectory
                 };
                 using (var helper = Process.Start(info))

@@ -1,16 +1,20 @@
-# ![Tailscale 一鍵修復工具（非官方） / Tailscale One-Click Repair (Unofficial)](docs/title.svg)
+# ![Tailscale 一鍵修復工具（非官方） / Tailscale 一键修复工具（非官方） / Tailscale One-Click Repair (Unofficial)](docs/title.svg)
 
-**[中文故障排除](docs/troubleshooting-zh-TW.md)**　·　**[English troubleshooting guide](docs/troubleshooting-en.md)**　·　[圖文教學](docs/README.md)
+**[繁中故障排除](docs/troubleshooting-zh-TW.md)**　·　**[简中故障排查](docs/troubleshooting-zh-CN.md)**　·　**[English troubleshooting guide](docs/troubleshooting-en.md)**　·　[圖文教學](docs/README.md)
 
 Windows 上的 Tailscale 無法連線？如果服務沒有回應、無法啟動，或卡在「正在停止」，這個工具會先檢查本機，再讓你決定是否嘗試修復。連線正常時會保留現有連線。
 
-Tailscale Windows service not responding or stuck on Stopping? This unofficial tool checks the local service before asking to repair it. The app uses Traditional Chinese. The English guide translates the prompts. **A restart can interrupt remote access and file transfers.**
+**v1.1.0 支援繁體中文、簡體中文與英文。** 在主視窗右上角按 <kbd>繁中</kbd>、<kbd>简中</kbd> 或 <kbd>English</kbd>，檢查中或看到結果後都能切換，不會重新檢查。
+
+Windows 上的 Tailscale 服务无响应或卡在“正在停止”？双击工具即可检查本机服务，在右上角选择 <kbd>简中</kbd>。**重启服务可能会中断远程操作和文件传输。**
+
+Is the Tailscale Windows service stuck on **Stopping** or no longer responding? This unofficial tool checks the local service and asks before attempting a repair. Select <kbd>English</kbd> at the top right to switch languages without running another check. **A restart can interrupt remote access and file transfers.**
 
 這是獨立開發的工具，與 Tailscale Inc. 沒有隸屬關係，未獲該公司授權、贊助或背書。名稱中的 Tailscale 僅用於指明本工具適用的軟體。
 
 > **修復前請先儲存工作，並確認有其他方式連回電腦。** 重啟服務或強制結束卡住的子程序，可能中斷遠端桌面、SSH 或檔案傳輸，連線也可能無法自行恢復。請只在你有權管理的電腦上操作。若正在安裝、更新或移除 Tailscale，請等作業完成。
 
-**[下載最新版 Windows x64 執行檔](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
+**[下載最新版 / Download for Windows x64](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
 
 ## 看懂檢查結果
 
@@ -37,8 +41,9 @@ Tailscale Windows service not responding or stuck on Stopping? This unofficial t
 需要 Windows x64、.NET Framework 4.8，以及安裝在標準位置的 [Tailscale Windows 用戶端](https://tailscale.com/download/windows)。本工具不含原廠用戶端。
 
 1. 從本專案的 GitHub Releases 下載 TailscaleRepair.exe。執行檔未加數位簽章，請先核對下載來源與該版本的 SHA-256。若不相符，請勿執行。
-2. 雙擊 EXE 開始檢查。從 **v1.0.1** 起，工具在操作服務之前會另行詢問，預設選項為「否」。Windows 也可能先要求系統管理員權限。若不確定，請取消。
-3. 修復後查看結果。綠色代表本機回報已上線、通道啟用、有 IP 且沒有健康提醒。需要遠端存取時，請另外確認目標裝置能否使用。
+2. 雙擊 EXE 開始檢查。第一次開啟時，工具會依 Windows 顯示語言選擇繁體中文或簡體中文。其他語言預設顯示英文。
+3. Windows 可能先要求系統管理員權限，這個提示的語言由 Windows 決定。從 **v1.0.1** 起，工具在操作服務之前會另行詢問，預設選項為「否」。在 v1.1.0，確認視窗也能切換語言，只對該視窗有效。若不確定，請選「否」。
+4. 查看結果。綠色代表本機回報已上線、通道啟用、有 IP 且沒有健康提醒。需要遠端存取時，請另外確認目標裝置能否使用。按 <kbd>使用須知</kbd> 可查看操作風險及英文版 MIT 授權原文。
 
 如需核對剛下載的檔案，可在該資料夾用 PowerShell 執行下列指令。
 
@@ -51,6 +56,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\TailscaleRepair.exe
 工具會在本機查詢 Tailscale 狀態及 Windows 服務資訊。強制結束子程序前會核對服務 PID、執行檔路徑、父子關係、建立時間、工作階段及啟動參數。無法確認唯一的工作程序時，不會強制結束它。
 
 工具不會自行上傳診斷資料、建立排程、登出帳號或重設 VPN。Windows 與 Tailscale 本身的網路活動和記錄機制由各自的設定控制。
+
+在主視窗手動切換語言後，工具會將偏好存入 `%LOCALAPPDATA%\TailscaleRepair\language.txt`。這個檔案只記錄語言代碼 `zh-Hant`、`zh-Hans` 或 `en`。若無法寫入，這次仍可切換語言，關閉工具後不會保留這次的選擇。
 
 畫面可能顯示本機 Tailscale IP。從 v1.0.1 起，「複製結果」會省略 IP，保留檢查時間及狀態。剪貼簿歷程和同步受 Windows 設定影響。公開回報問題前，請移除截圖或日誌中的帳號、IP、裝置名稱、金鑰及其他私人資訊。
 
