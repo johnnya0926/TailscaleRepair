@@ -1,0 +1,47 @@
+name: "English · Share your result"
+description: "Choose your symptom and outcome, even if you only used the guide."
+title: "[English] Tailscale troubleshooting result"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Your GitHub username and response will be public after submission.** Feedback is voluntary. Leave screenshots, logs, IP addresses, device names, account details and keys out of the title and replies.
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: "What did you notice first?"
+      options:
+        - "Service stuck on Stopping"
+        - "Service running but unresponsive, or a status check timed out"
+        - "Service stopped or failed to start"
+        - "Stuck on Starting"
+        - "Disconnected, signed out or waiting for approval"
+        - "Online but unable to reach a NAS or Remote Desktop"
+        - "Other or unsure"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: "Could you do what you originally needed to do?"
+      options:
+        - "Yes, after a repair with the tool"
+        - "The service recovered, but my original task still failed"
+        - "I tried a repair and the problem persisted"
+        - "The guide or a status check alone helped me resolve it"
+        - "I did not attempt a repair and the issue remains"
+        - "Not tested yet or unsure"
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: "Which version did you use?"
+      options:
+        - "v1.1.0"
+        - "v1.0.1"
+        - "v1.0.0"
+        - "Guide only, no app"
+        - "Other version or unsure"
+    validations:
+      required: false

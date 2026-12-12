@@ -1,0 +1,47 @@
+name: "简中｜反馈修复结果"
+description: "选择最初的症状和最后的结果。只看过教程也可以反馈。"
+title: "[简中] Tailscale 排查结果"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **提交后，GitHub 用户名和反馈内容都会公开。** 反馈完全自愿。请勿在标题或回复中附上截图、日志、IP、设备名称、账号或密钥。
+  - type: dropdown
+    id: symptom
+    attributes:
+      label: "最初遇到了什么情况？"
+      options:
+        - "服务卡在“正在停止”"
+        - "服务正在运行但无响应，或查询超时"
+        - "服务已停止或无法启动"
+        - "一直停在启动中"
+        - "连接已断开、需要登录或等待批准"
+        - "已上线却连不上 NAS 或远程桌面"
+        - "其他或不确定"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: "最后能完成原本要做的事吗？"
+      options:
+        - "使用工具修复后，原来的操作已恢复正常"
+        - "服务已恢复，但原来的操作仍然失败"
+        - "尝试修复后，问题依旧"
+        - "只看教程或检查状态就解决了"
+        - "没有执行修复，问题仍在"
+        - "尚未确认或不确定"
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: "使用的是哪个版本？"
+      options:
+        - "v1.1.0"
+        - "v1.0.1"
+        - "v1.0.0"
+        - "只看了教程，没有运行工具"
+        - "其他版本或不确定"
+    validations:
+      required: false
