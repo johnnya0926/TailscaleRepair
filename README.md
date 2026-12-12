@@ -1,12 +1,16 @@
 # Tailscale 一鍵修復工具（非官方）
 
-在 Windows 上遇到 Tailscale 服務沒有回應，或一直停在「正在停止」時，可以用這個工具先檢查、再決定是否修復。連線正常時，工具會保留現有連線。
+**[中文故障排除](docs/troubleshooting-zh-TW.md)**　·　**[English troubleshooting guide](docs/troubleshooting-en.md)**　·　[圖文教學](docs/README.md)
+
+Windows 上的 Tailscale 無法連線？如果服務沒有回應、無法啟動，或卡在「正在停止」，這個工具會先檢查本機，再讓你決定是否嘗試修復。連線正常時會保留現有連線。
+
+Tailscale Windows service not responding or stuck on Stopping? This unofficial tool checks the local service before asking to repair it. The app uses Traditional Chinese. The English guide translates the prompts. **A restart can interrupt remote access and file transfers.**
 
 這是獨立開發的工具，與 Tailscale Inc. 沒有隸屬關係，未獲該公司授權、贊助或背書。名稱中的 Tailscale 僅用於指明本工具適用的軟體。
 
 > **修復前請先儲存工作，並確認有其他方式連回電腦。** 重啟服務或強制結束卡住的子程序，可能中斷遠端桌面、SSH 或檔案傳輸，連線也可能無法自行恢復。請只在你有權管理的電腦上操作。若正在安裝、更新或移除 Tailscale，請等作業完成。
 
-**[下載最新版 Windows x64 執行檔](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　**[圖文教學](docs/README.md)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
+**[下載最新版 Windows x64 執行檔](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
 
 ## 看懂檢查結果
 
@@ -17,6 +21,8 @@
 *上圖使用模擬資料。* **[查看五種畫面與下一步](docs/README.md)**，包括該選「是」還是「否」、取消修復、恢復連線及手動連線。
 
 ## 適用情況
+
+常見問題包括[服務卡在「正在停止」](docs/troubleshooting-zh-TW.md#服務卡在正在停止)、[服務執行中卻沒有回應](docs/troubleshooting-zh-TW.md#服務執行中卻沒有回應)和[已上線卻連不到 NAS](docs/troubleshooting-zh-TW.md#已上線卻連不到-nas)。點選症狀即可查看處理步驟。
 
 | 看到的情況 | 工具會怎麼做 |
 | --- | --- |
