@@ -1,4 +1,4 @@
-# Tailscale 一鍵修復工具（非官方）
+# ![Tailscale 一鍵修復工具（非官方） / Tailscale One-Click Repair (Unofficial)](docs/title.svg)
 
 **[中文故障排除](docs/troubleshooting-zh-TW.md)**　·　**[English troubleshooting guide](docs/troubleshooting-en.md)**　·　[圖文教學](docs/README.md)
 
