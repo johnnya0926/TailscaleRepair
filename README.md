@@ -6,7 +6,15 @@
 
 > **修復前請先儲存工作，並確認有其他方式連回電腦。** 重啟服務或強制結束卡住的子程序，可能中斷遠端桌面、SSH 或檔案傳輸，連線也可能無法自行恢復。請只在你有權管理的電腦上操作。若正在安裝、更新或移除 Tailscale，請等作業完成。
 
-**[下載最新版 Windows x64 執行檔](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
+**[下載最新版 Windows x64 執行檔](https://github.com/johnnya0926/TailscaleRepair/releases/latest/download/TailscaleRepair.exe)**　·　**[圖文教學](docs/README.md)**　·　[版本紀錄及 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases)　·　[MIT 授權](LICENSE)
+
+## 看懂檢查結果
+
+先看最上方的結論，再看中間的「修復動作」。下圖顯示「無須重啟服務」，按 **完成** 就可以關閉。若你要連到 NAS，請再試著開啟原本的共用資料夾。
+
+<a href="docs/README.md"><img src="docs/online.png" width="548" alt="Tailscale 連線正常，Windows 服務回應正常，無須重啟服務，本機已上線"></a>
+
+*上圖使用模擬資料。* **[查看五種畫面與下一步](docs/README.md)**，包括該選「是」還是「否」、取消修復、恢復連線及手動連線。
 
 ## 適用情況
 
