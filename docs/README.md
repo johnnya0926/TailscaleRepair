@@ -1,6 +1,6 @@
 # Tailscale 一鍵修復工具（非官方）圖文教學
 
-[回專案首頁](../README.md)　·　[下載與核對 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases/latest)　·　[MIT 授權](../LICENSE)
+[回專案首頁](../README.md)　·　[中文故障排除](troubleshooting-zh-TW.md)　·　[English troubleshooting guide](troubleshooting-en.md)　·　[下載與核對 SHA-256](https://github.com/johnnya0926/TailscaleRepair/releases/latest)　·　[MIT 授權](../LICENSE)
 
 雙擊 **TailscaleRepair.exe** 就會開始檢查。先看視窗最上方的結論，再從下表找到你的畫面。
 
